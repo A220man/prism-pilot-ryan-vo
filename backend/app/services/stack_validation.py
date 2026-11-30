@@ -67,12 +67,13 @@ async def validate_stack_online(
     )
 
 
-def export_plan(valid_skill_ids: List[int], invalid_skill_ids: List[int]) -> StackPlan:
+def export_plan(valid_skill_ids: List[int], invalid_skill_ids: List[int], errors: List[str] = []) -> StackPlan:
     """Export a validation plan as a serializable model."""
     return StackPlan(
         valid=len(invalid_skill_ids) == 0 and len(valid_skill_ids) > 0,
         valid_skill_ids=valid_skill_ids,
         invalid_skill_ids=invalid_skill_ids,
+        errors=errors,
     )
 
 
@@ -80,7 +81,7 @@ def import_plan(plan: StackPlan) -> StackValidationResult:
     """Import a previously exported validation plan into a validation result."""
     return StackValidationResult(
         valid=plan.valid,
-        errors=[],
+        errors=plan.errors,
         valid_skill_ids=plan.valid_skill_ids,
         invalid_skill_ids=plan.invalid_skill_ids,
     )

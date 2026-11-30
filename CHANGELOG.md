@@ -1,6 +1,13 @@
 # Changelog
 
+## 1.9.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.8.0 — work-in-progress checkpoint
+
+### Fixed
+- **stack-validation** — Fixed `import_plan` roundtrip: validation errors are now preserved when exporting and importing a `StackPlan`. The `StackPlan` model now includes an `errors: List[str]` field, and `export_plan`/`import_plan` functions were updated to maintain error state across the roundtrip.
 
 Partial code published for continued development. Known issues: STATUS.md.
 

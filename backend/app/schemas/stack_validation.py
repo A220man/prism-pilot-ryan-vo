@@ -20,6 +20,7 @@ class StackPlan(BaseModel):
     valid: bool = Field(..., description="Whether the plan is valid")
     valid_skill_ids: List[int] = Field(default_factory=list, description="Skill IDs that passed validation")
     invalid_skill_ids: List[int] = Field(default_factory=list, description="Skill IDs that failed validation")
+    errors: List[str] = Field(default_factory=list, description="List of validation error messages")
 
 
 class StackPlanImportRequest(BaseModel):
