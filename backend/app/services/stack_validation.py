@@ -93,3 +93,11 @@ class StackValidationService:
 
     async def validate_stack(self, request: StackValidationRequest) -> StackValidationResult:
         return await validate_stack_online(self.session, request)
+
+    def export_plan(self, valid_skill_ids: List[int], invalid_skill_ids: List[int], errors: List[str] = []) -> StackPlan:
+        """Export a validation plan as a serializable model."""
+        return export_plan(valid_skill_ids, invalid_skill_ids, errors)
+
+    def import_plan(self, plan: StackPlan) -> StackValidationResult:
+        """Import a previously exported validation plan into a validation result."""
+        return import_plan(plan)
