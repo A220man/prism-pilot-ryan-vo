@@ -30,7 +30,7 @@ async def export_plan_endpoint(
     service: StackValidationService = Depends(get_stack_validation_service),
 ):
     result = await service.validate_stack(request)
-    return service.export_plan(result.valid_skill_ids, result.invalid_skill_ids, result.errors)
+    return service.export_plan(result.valid_skill_ids, result.invalid_skill_ids, result.errors, result.valid)
 
 @router.post("/import-plan", response_model=StackValidationResult)
 async def import_plan_endpoint(
