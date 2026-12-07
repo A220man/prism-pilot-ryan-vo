@@ -67,10 +67,12 @@ async def validate_stack_online(
     )
 
 
-def export_plan(valid_skill_ids: List[int], invalid_skill_ids: List[int], errors: List[str] = []) -> StackPlan:
+def export_plan(valid_skill_ids: List[int], invalid_skill_ids: List[int], errors: List[str] = [], valid: bool = None) -> StackPlan:
     """Export a validation plan as a serializable model."""
+    if valid is None:
+        valid = len(invalid_skill_ids) == 0 and len(valid_skill_ids) > 0
     return StackPlan(
-        valid=len(invalid_skill_ids) == 0 and len(valid_skill_ids) > 0,
+        valid=valid,
         valid_skill_ids=valid_skill_ids,
         invalid_skill_ids=invalid_skill_ids,
         errors=errors,
@@ -94,9 +96,9 @@ class StackValidationService:
     async def validate_stack(self, request: StackValidationRequest) -> StackValidationResult:
         return await validate_stack_online(self.session, request)
 
-    def export_plan(self, valid_skill_ids: List[int], invalid_skill_ids: List[int], errors: List[str] = []) -> StackPlan:
+    def export_plan(self, valid_skill_ids: List[int], invalid_skill_ids: List[int], errors: List[str] = [], valid: bool = None) -> StackPlan:
         """Export a validation plan as a serializable model."""
-        return export_plan(valid_skill_ids, invalid_skill_ids, errors)
+        return export_plan(valid_skill_ids, invalid_skill_ids, errors, valid)
 
     def import_plan(self, plan: StackPlan) -> StackValidationResult:
         """Import a previously exported validation plan into a validation result."""
