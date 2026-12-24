@@ -11,8 +11,13 @@ from app.schemas.stack_validation import (
 
 
 def _skill_tags(skill: Skill) -> Set[str]:
-    """Extract tag set from a skill's comma-separated tags field."""
-    return set(skill.tags.split(",")) if skill.tags else set()
+    """Extract tag set from a skill's comma-separated tags field.
+    
+    Strips whitespace from each tag to ensure consistent comparison.
+    """
+    return {
+        tag.strip() for tag in skill.tags.split(",")
+    } if skill.tags else set()
 
 
 def _check_tag_compatibility(

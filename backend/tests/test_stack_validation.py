@@ -239,3 +239,44 @@ async def test_validate_stack_export_import_roundtrip(client):
     assert skill_id1 in imported["valid_skill_ids"]
     assert skill_id2 in imported["valid_skill_ids"]
     assert len(imported["errors"]) == 1
+@pytest.mark.asyncio
+async def test_validate_stack_whitespace_tags(client):
+    """Test that whitespace in tags is handled correctly.
+    
+    Skills tagged with 'python, django' and 'django, python' should
+    be considered compatible since whitespace is stripped.
+    """
+    # Create two skills with tags that have whitespace after commas
+    skill_data1 = {
+        'name': 'skill-one',
+        'display_name': 'Skill One',
+        'description': 'First skill',
+        'category': 'test',
+        'tags': ['python', 'django'],
+    }
+    skill_data2 = {
+        'name': 'skill-two',
+        'display_name': 'Skill Two',
+        'description': 'Second skill',
+        'category': 'test',
+        'tags': ['django', 'python'],  # same tags, different order
+    }
+
+    resp1 = await client.post('/api/v1/catalog/skills', json=skill_data1)
+    assert resp1.status_code == 201
+    skill_id1 = resp1.json()['id']
+
+    resp2 = await client.post('/api/v1/catalog/skills', json=skill_data2)
+    assert resp2.status_code == 201
+    skill_id2 = resp2.json()['id']
+
+    # Validate stack - these should be compatible (same tags, just different order)
+    validation_payload = {'skill_ids': [skill_id1, skill_id2]}
+    response = await client.post('/api/v1/stack/validate', json=validation_payload)
+    assert response.status_code == 200
+    data = response.json()
+    # Should be valid since both have python and django (whitespace stripped)
+    assert data['valid'] is True, f'Expected valid=True, got valid={data["valid"]}, errors={data["errors"]}'
+    assert len(data['errors']) == 0
+    assert set(data['valid_skill_ids']) == {skill_id1, skill_id2}
+    assert data['invalid_skill_ids'] == []
